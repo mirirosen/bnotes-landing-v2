@@ -4,7 +4,6 @@ import { notFound } from "next/navigation";
 import { Container } from "@/components/ui/Container";
 import { Logo } from "@/components/ui/Logo";
 import { SummaryExportBar } from "@/components/app/SummaryExportBar";
-import { SummaryTabs } from "@/components/app/SummaryTabs";
 import {
   formatSummaryDate,
   formatTimecode,
@@ -128,11 +127,10 @@ export default async function SharedSummaryPage({
               מקושרת לדקה שבה נאמרה — אפשר לבדוק.
             </p>
 
-            <SummaryTabs
-              sourceCount={summary.source.length}
-              summaryPanel={
-                <div className="space-y-10">
-                  {summary.sections.map((section) => (
+            {/* Summary only. The source transcript deliberately does not
+                travel with a shared link — see lib/sharedSummary.ts. */}
+            <div className="mt-10 space-y-10">
+              {summary.sections.map((section) => (
                 <section key={section.heading}>
                   <h2 className="font-display text-2xl font-bold leading-snug text-ink [text-wrap:balance]">
                     {section.heading}
@@ -172,40 +170,9 @@ export default async function SharedSummaryPage({
                       </li>
                     ))}
                   </ul>
-                    </section>
-                  ))}
-                </div>
-              }
-              sourcePanel={
-                <div>
-                  <p className="rounded-xl border border-rule bg-paper-deep/40 px-4 py-3 text-sm leading-relaxed text-ink-soft">
-                    קטעים מתוך ההרצאה כפי שנאמרו, לפי הדקה. כאן אפשר לבדוק כל
-                    נקודה מהסיכום מול המקור.
-                  </p>
-                  <ul className="mt-6 space-y-6">
-                    {summary.source.map((segment) => (
-                      <li key={segment.at} className="flex gap-3">
-                        <span
-                          className="mt-0.5 shrink-0 rounded-md bg-accent/10 px-2 py-0.5 font-mono text-xs font-semibold text-accent tabular-nums"
-                          aria-label={`נאמר בדקה ${formatTimecode(segment.at)}`}
-                        >
-                          {formatTimecode(segment.at)}
-                        </span>
-                        <p
-                          className={`min-w-0 leading-relaxed ${
-                            segment.emphasis
-                              ? "border-s-2 border-marker ps-3 font-display text-lg text-ink"
-                              : "text-lg text-ink-soft"
-                          }`}
-                        >
-                          {segment.text}
-                        </p>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              }
-            />
+                </section>
+              ))}
+            </div>
 
             {/* Exports come first, before any ask. The reader arrived to get
                 something; letting her keep it is the payoff the whole link was

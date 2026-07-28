@@ -34,18 +34,6 @@ export interface SummarySection {
   points: SummaryPoint[];
 }
 
-/**
- * A stretch of the lecture as it was actually said, for the "course source"
- * tab. Speaker labels stay inline in the text, exactly as the extension
- * records them — the sync maps the local shape, it never reshapes it.
- */
-export interface SourceSegment {
-  at: number;
-  text: string;
-  /** Marks a lecturer aside worth keeping visually distinct. */
-  emphasis?: boolean;
-}
-
 export interface SharedSummary {
   token: string;
   courseName: string;
@@ -53,13 +41,19 @@ export interface SharedSummary {
   lecturer: string;
   recordedAt: string;
   durationMin: number;
-  /** Tab 1 — the exam-oriented summary. What most readers came for. */
+  /**
+   * The exam summary — and the only thing a share link carries.
+   *
+   * The source transcript deliberately does NOT travel with a shared link.
+   * Three reasons, all external: university regulations forbid distributing
+   * lecture material beyond the registered course; short attributed quotation
+   * is defensible where reproducing the whole lecture is not; and a transcript
+   * contains other students' questions, sometimes with their real names from
+   * Meet captions, which Amendment 13 to the Privacy Protection Law makes a
+   * question for a lawyer rather than a product decision. The full transcript
+   * stays in the student's own area, where it is hers to read.
+   */
   sections: SummarySection[];
-  /** Tab 2 — the source material behind the summary, so any claim can be
-   *  checked against what was said. Deliberately excerpted rather than a full
-   *  verbatim transcript: short, anchored, attributed quotation is the
-   *  defensible position; wholesale reproduction of a lecture is not. */
-  source: SourceSegment[];
   /** Whether this link has expired — expired links show a wall, not content. */
   expired?: boolean;
 }
@@ -118,39 +112,6 @@ const SAMPLE_SUMMARY: SharedSummary = {
           quote: "את ההבחנה הזאת אני שואלת כמעט בכל מועד.",
         },
       ],
-    },
-  ],
-  source: [
-    {
-      at: 198,
-      text: "אז לפני שנכנס למודל עצמו — בואו נזכיר מה היה לפניו. אטקינסון ושיפרין דיברו על מחסן לטווח קצר, כמו מדף שדברים יושבים עליו עד שהם עוברים הלאה.",
-    },
-    {
-      at: 214,
-      text: "וזה בדיוק מה שבָּדֶלי והיץ׳ אמרו שהוא לא נכון. זיכרון עבודה הוא לא מדף — הוא שולחן עבודה. אתם גם מחזיקים שם דברים וגם עושים בהם משהו.",
-      emphasis: true,
-    },
-    {
-      at: 507,
-      text: "איך יודעים? לוקחים שתי משימות ומבקשים לעשות אותן במקביל. אם הביצוע נפגע — הן מתחרות על אותו משאב. אם לא — הן במערכות שונות. זה כל הרעיון של פרדיגמת המשימה הכפולה.",
-    },
-    {
-      at: 923,
-      text: "הרכיב הראשון הוא הלולאה הפונולוגית. היא מחזיקה מידע מילולי ושמיעתי, ויש בה מנגנון של חזרה תת־קולית — זה מה שאתם עושים כשאתם חוזרים על מספר טלפון בראש.",
-    },
-    {
-      at: 1188,
-      text: "הרכיב השני, הלוח החזותי־מרחבי, מטפל בדימויים ובמיקום במרחב. שימו לב שהוא פועל במקביל ללולאה — ולכן אפשר לעשות משימה מילולית ומשימה מרחבית יחד בלי פגיעה גדולה.",
-    },
-    {
-      at: 1465,
-      text: "והרכיב השלישי, המנהל המרכזי, הוא החלק שאנחנו הכי פחות מבינים — וזה בסדר להגיד את זה. הוא מקצה קשב, אבל ההגדרה שלו במודל נשארה עמומה.",
-      emphasis: true,
-    },
-    {
-      at: 2410,
-      text: "לקראת המבחן — את ההבחנה בין אטקינסון־שיפרין לבָּדֶלי אני שואלת כמעט בכל מועד. תדעו להסביר אותה, ותביאו דוגמה למשימה כפולה.",
-      emphasis: true,
     },
   ],
 };
