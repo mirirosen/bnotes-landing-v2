@@ -3,7 +3,6 @@ import { Container } from "@/components/ui/Container";
 import { Reveal } from "@/components/ui/Reveal";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { cta, faq, finalCta, links, pricing, privacy } from "@/lib/content";
-import styles from "./Pricing.module.css";
 
 const essentialFaq = [
   faq.items[2],
@@ -12,12 +11,6 @@ const essentialFaq = [
     answer: `${faq.items[0].answer} ${faq.items[1].answer}`,
   },
   faq.items[5],
-] as const;
-
-const conciseValuePoints = [
-  pricing.valuePoints[0],
-  pricing.valuePoints[1],
-  pricing.valuePoints[3],
 ] as const;
 
 /* Price, risk reversal, and the three decisive objections share one closing
@@ -37,77 +30,99 @@ export function Pricing() {
       <Container className="relative z-10">
         <SectionHeading
           eyebrow={pricing.eyebrow}
-          title={`${pricing.trialLabel}. אחר כך ${pricing.priceLabel} בחודש.`}
+          title={pricing.title}
           align="center"
         />
 
-        <div className="mx-auto mt-9 grid max-w-5xl gap-7 lg:grid-cols-[0.9fr_1.1fr] lg:items-start">
-          <Reveal>
-            {/* The lit paper gently levitates in the lamp light — see
-                paper-float/shadow-breathe in globals.css. The grounding
-                shadow breathes in counter-phase so the card reads as
-                resting on, not painted onto, the dark stage. */}
-            <div className={`${styles.offerCard} on-light paper-float`}>
-              <div className="flex items-start justify-between gap-4">
-                <div>
-                  <p className="text-[0.65rem] font-bold tracking-[0.12em] text-accent">תקופת ניסיון</p>
-                  <p className="mt-2 font-display text-2xl font-bold text-ink">
-                    <span className={styles.trialMark}>{pricing.trialLabel} — {pricing.trialDetail}</span>
-                  </p>
-                </div>
-                <span className="rounded-full border border-rule bg-paper px-3 py-1 text-[0.62rem] font-bold tracking-[0.08em] text-ink-soft">
-                  מנוי חודשי
-                </span>
-              </div>
+        <Reveal>
+          <p className="mx-auto mt-4 max-w-xl text-center text-[#c9c2b2]">
+            {pricing.freeNote}
+          </p>
+        </Reveal>
 
-              <div className={styles.priceBlock}>
-                <div dir="ltr" className={styles.priceLockup} aria-label={pricing.priceLabel}>
-                  <span className={styles.currency}>₪</span>
-                  <span className={styles.amount}>23.90</span>
-                </div>
-                <p className="mt-1 text-sm text-ink-soft">{pricing.priceDetail}</p>
-              </div>
-
-              <p className="mt-5 text-[0.65rem] font-bold tracking-[0.12em] text-accent">מה כלול</p>
-              <ul className={styles.valueList}>
-                {conciseValuePoints.map((point) => (
-                  <li key={point} className={styles.valueItem}>
-                    <span aria-hidden="true" className={styles.check}>✓</span>
-                    <span>{point}</span>
-                  </li>
-                ))}
-                <li className={styles.valueItem}>
-                  <span aria-hidden="true" className={styles.check}>✓</span>
-                  <span>{pricing.cancelDetail}</span>
-                </li>
-              </ul>
-
-              <Button
-                href={links.chromeStore}
-                target="_blank"
-                rel="noopener noreferrer"
-                data-analytics-event="chrome_store_click"
-                data-analytics-placement="pricing"
-                showChromeIcon
-                microcopy={cta.microcopy}
-                className="mt-6 w-full"
+        {/* The ladder. Allowances are counted in LECTURES, not minutes — a
+            student counts courses, and the wall then lands on a predictable
+            weekday instead of mid-sentence in a minute counter. */}
+        <div className="mx-auto mt-9 grid max-w-6xl gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:items-stretch">
+          {pricing.tiers.map((tier, index) => (
+            <Reveal key={tier.id} delay={index * 60}>
+              <div
+                className={`on-light flex h-full flex-col rounded-2xl border bg-interface p-5 ${
+                  tier.highlight
+                    ? "border-marker shadow-[0_0_0_1px_rgb(229_185_75/45%),0_18px_44px_-24px_rgb(0_0_0/65%)]"
+                    : "border-rule/70 shadow-[0_14px_36px_-26px_rgb(0_0_0/60%)]"
+                }`}
               >
-                {cta.primary}
-              </Button>
-            </div>
+                <div className="flex items-baseline justify-between gap-2">
+                  <p className="font-display text-lg font-bold text-ink">
+                    {tier.name}
+                  </p>
+                  {tier.highlight ? (
+                    <span className="rounded-full bg-marker/25 px-2.5 py-0.5 text-[0.62rem] font-bold tracking-[0.08em] text-ink">
+                      הכי נבחר
+                    </span>
+                  ) : null}
+                </div>
 
-            {/* grounding: the shadow the floating card casts, breathing in
-                counter-phase with paper-float, over the light it throws */}
-            <div
-              aria-hidden="true"
-              className="shadow-breathe mx-auto -mt-1 h-6 w-1/2 rounded-[100%] bg-black/50 blur-lg"
-            />
-            <div
-              aria-hidden="true"
-              className="mx-auto mt-1 h-8 w-2/3 rounded-[100%] bg-[#f4f0e5]/10 blur-xl"
-            />
-          </Reveal>
+                <p
+                  dir="ltr"
+                  className="mt-3 text-start font-display text-3xl font-bold text-ink"
+                >
+                  {tier.price}
+                </p>
+                <p className="mt-1 text-xs text-ink-soft">{tier.term}</p>
 
+                <p className="mt-4 rounded-lg bg-paper-deep/60 px-3 py-2 text-sm font-semibold text-ink">
+                  {tier.lead}
+                </p>
+
+                <ul className="mt-4 flex flex-1 flex-col gap-2.5">
+                  {tier.features.map((feature) => (
+                    <li
+                      key={feature}
+                      className="flex gap-2 text-sm leading-relaxed text-ink-soft"
+                    >
+                      <span aria-hidden="true" className="text-accent">
+                        ✓
+                      </span>
+                      <span>{feature}</span>
+                    </li>
+                  ))}
+                </ul>
+
+                <Button
+                  href={links.chromeStore}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-analytics-event="chrome_store_click"
+                  data-analytics-placement={`pricing-${tier.id}`}
+                  variant={tier.highlight ? "primary" : "secondary"}
+                  className={`mt-5 w-full ${tier.highlight ? "" : "rounded-xl border border-rule no-underline hover:border-accent/50"}`}
+                >
+                  {tier.cta}
+                </Button>
+              </div>
+            </Reveal>
+          ))}
+        </div>
+
+        {/* Stated in public on purpose: these are the things that stay free in
+            every tier, because gating any of them breaks either the sharing
+            loop, the recording habit, or trust in what you already captured. */}
+        <Reveal delay={120}>
+          <ul className="mx-auto mt-8 flex max-w-3xl flex-col items-center gap-2 text-center text-sm text-[#c9c2b2] sm:flex-row sm:justify-center sm:gap-6">
+            {pricing.alwaysFree.map((item) => (
+              <li key={item} className="flex items-start gap-2">
+                <span aria-hidden="true" className="text-marker">
+                  ✓
+                </span>
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
+        </Reveal>
+
+        <div className="mx-auto mt-14 max-w-5xl">
           <Reveal delay={100}>
             <div id="faq" className="scroll-mt-28">
               <p className="text-xs font-bold tracking-[0.12em] text-digital">לפני שמתקינים</p>

@@ -28,10 +28,10 @@ export const cta = {
 } as const;
 
 export const trustLine =
-  "7 ימי התנסות ללא תשלום · לאחר מכן ₪23.90 לחודש · ביטול בכל עת";
+  "מסלול חינמי לתמיד · ללא כרטיס אשראי · 14 יום של כל היכולות במתנה";
 
 export const trustLineMobile =
-  "7 ימים ללא תשלום · לאחר מכן ₪23.90 לחודש · ביטול בכל עת";
+  "חינם לתמיד · ללא כרטיס אשראי · 14 יום מלאים במתנה";
 
 export const hero = {
   eyebrow: "תוסף Chrome לסטודנטים בהרצאות אונליין מוקלטות",
@@ -149,9 +149,11 @@ export const exports_ = {
 
 export const pricing = {
   eyebrow: "מחיר",
-  title: "תוכנית אחת, פשוטה וברורה",
-  trialLabel: "7 ימי התנסות",
-  trialDetail: "ללא תשלום",
+  title: "מתחילים בחינם. משדרגים כשהסמסטר מתחיל ברצינות.",
+  trialLabel: "מסלול חינמי",
+  trialDetail: "ללא כרטיס אשראי",
+  freeNote:
+    "כל מי שנרשם מקבל 14 יום של מסלול «כל הקורסים» — ואז ממשיך בחינם, בלי לאבד שום דבר שהקליט.",
   // U+200A hair space after ₪ — in the display serif the glyph otherwise
   // reads as the letter ש against the digits.
   priceLabel: "₪ 23.90",
@@ -163,6 +165,90 @@ export const pricing = {
     "סיכום מסודר בסיום כל הקלטה",
     "ייצוא ל-Word ו-PDF, ומשלים מעולה את NotebookLM",
     "עברית ואנגלית",
+  ],
+
+  // ─── The ladder ─────────────────────────────────────────────────────────
+  //
+  // Metered on CAPTURE, never on material already captured. Two constraints
+  // produced it:
+  //
+  //   • Cost. A full Israeli course load runs ~20–24 lectures a month. At a
+  //     flat ₪23.90 that is more in ASR + LLM cost than the price nets after
+  //     18% VAT and card fees — one uncapped tier cannot carry a heavy user.
+  //   • The competitor. ChilliNotes offers free-forever with no credit card,
+  //     PDF export included. A card wall in front of a 7-day trial made
+  //     B Notes both cheaper AND harder to try than the only Hebrew rival.
+  //
+  // Hence a real free tier with no card, allowances counted in LECTURES (a
+  // student counts courses, not minutes), and a semester term that carries
+  // the subscriber through the exam period rather than losing them the week
+  // after moed A.
+  alwaysFree: [
+    "אפליקציית המובייל וההקלטה בכיתה — בכל המסלולים",
+    "שיתוף סיכומים עם קבוצת הקורס — ללא הגבלה",
+    "כל מה שכבר הקלטת נשאר פתוח, גם אם חוזרים למסלול החינמי",
+  ],
+  tiers: [
+    {
+      id: "free",
+      name: "חינם",
+      price: "₪0",
+      term: "ללא הגבלת זמן",
+      lead: "2 הרצאות בחודש",
+      highlight: false,
+      features: [
+        "תמלול חי, זיהוי כותרות וליטוש — באיכות מלאה",
+        "כרטיסיות, מבחן תרגול וצ׳אט — ללא הגבלה בתוך הרצאה",
+        "ייצוא ל-Word ו-PDF בעברית תקינה",
+        "קישורי שיתוף לקבוצת הקורס",
+      ],
+      cta: "התחלה בחינם",
+    },
+    {
+      id: "course",
+      name: "קורס",
+      price: "₪29.90",
+      term: "לחודש",
+      lead: "10 הרצאות בחודש",
+      highlight: false,
+      features: [
+        "ארכיון קורס עם חיפוש בכל ההרצאות",
+        "ייצוא ללא שורת קרדיט",
+        "עיבוד מהיר",
+        "קישורי שיתוף לכל הסמסטר",
+      ],
+      cta: "בחירת מסלול קורס",
+    },
+    {
+      id: "all",
+      name: "כל הקורסים",
+      price: "₪59.90",
+      term: "לחודש",
+      lead: "25 הרצאות בחודש",
+      highlight: true,
+      features: [
+        "הקלטה חיה בכיתה ללא הגבלה",
+        "סיכום מבחן חוצה-קורס וצ׳אט על כל הארכיון",
+        "שיתוף מאומת עם חותמות זמן",
+        "עדיפות בתור בתקופת המבחנים",
+      ],
+      cta: "בחירת מסלול מלא",
+    },
+    {
+      id: "semester",
+      name: "כל הסמסטר",
+      price: "₪249",
+      term: "לסמסטר · ₪49.80 לחודש",
+      lead: "הכול, במחיר נעול",
+      highlight: false,
+      features: [
+        "כל מה שכלול ב«כל הקורסים»",
+        "המחיר לא משתנה עד סוף מועד ב׳",
+        "עדיפות מוגברת בתקופת המבחנים",
+        "השהיית מנוי בקיץ, ללא תשלום",
+      ],
+      cta: "בחירת מסלול סמסטר",
+    },
   ],
 } as const;
 
