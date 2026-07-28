@@ -20,8 +20,16 @@
 // than wholesale reproduction of the lecture).
 
 export interface SummaryPoint {
-  /** Seconds into the recording — rendered as mm:ss, the verification anchor. */
-  at: number;
+  /**
+   * Seconds into the recording — rendered as mm:ss, the verification anchor.
+   *
+   * Optional, and absent is not zero. Not every point is grounded in a
+   * timestamp yet, and printing 0:00 beside an ungrounded claim would send a
+   * classmate to the start of the recording to check something said forty
+   * minutes in. A false anchor is worse than none, because being trustworthy
+   * is the anchor's only job — so a point without one shows no chip at all.
+   */
+  at?: number;
   text: string;
   /** Verbatim lecturer speech. Kept short on purpose — see the note above. */
   quote?: string;
@@ -143,7 +151,10 @@ export function summaryToPlainText(summary: SharedSummary) {
   for (const section of summary.sections) {
     lines.push(section.heading, "");
     for (const point of section.points) {
-      lines.push(`[${formatTimecode(point.at)}] ${point.text}`);
+      // Same rule as the page: no timecode rather than a fabricated one.
+      const anchor =
+        typeof point.at === "number" ? `[${formatTimecode(point.at)}] ` : "• ";
+      lines.push(`${anchor}${point.text}`);
       if (point.quote) lines.push(`    "${point.quote}" — מדברי המרצה`);
       if (point.uncertain) lines.push("    (ההקלטה לא הייתה ברורה כאן)");
       lines.push("");

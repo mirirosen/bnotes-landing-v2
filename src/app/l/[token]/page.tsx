@@ -123,8 +123,15 @@ export default async function SharedSummaryPage({
                 the reader this is not pretending to be official course material. */}
             <p className="mt-6 rounded-xl border border-rule bg-paper-deep/50 px-4 py-3 text-sm leading-relaxed text-ink-soft">
               סיכום שנוצר באמצעות AI מתוך הקלטה של סטודנט/ית בקורס. ייתכנו
-              טעויות. אינו תחליף להרצאה ואינו חומר רשמי מטעם הקורס. כל נקודה
-              מקושרת לדקה שבה נאמרה — אפשר לבדוק.
+              טעויות. אינו תחליף להרצאה ואינו חומר רשמי מטעם הקורס.
+              {/* Only claim verifiability when the points can actually be
+                  verified — an unearned promise here poisons the one thing
+                  this page is asking to be believed about. */}
+              {summary.sections.some((section) =>
+                section.points.some((point) => typeof point.at === "number"),
+              )
+                ? " נקודות שמופיעה לידן שעה מקושרות לרגע שבו נאמרו — אפשר לבדוק."
+                : ""}
             </p>
 
             {/* Summary only. The source transcript deliberately does not
@@ -136,16 +143,24 @@ export default async function SharedSummaryPage({
                     {section.heading}
                   </h2>
                   <ul className="mt-4 space-y-5">
-                    {section.points.map((point) => (
-                      <li key={point.at} className="flex gap-3">
+                    {section.points.map((point, index) => (
+                      <li key={`${section.heading}-${index}`} className="flex gap-3">
                         {/* The timecode is the verification anchor: it turns
-                            "an AI wrote this" into "this is indexed evidence". */}
-                        <span
-                          className="mt-0.5 shrink-0 rounded-md bg-accent/10 px-2 py-0.5 font-mono text-xs font-semibold text-accent tabular-nums"
-                          aria-label={`נאמר בדקה ${formatTimecode(point.at)}`}
-                        >
-                          {formatTimecode(point.at)}
-                        </span>
+                            "an AI wrote this" into "this is indexed evidence".
+                            Rendered only when the point actually carries one —
+                            a chip reading 0:00 on an ungrounded claim would
+                            send the reader to the wrong minute, which costs
+                            more trust than showing nothing. */}
+                        {typeof point.at === "number" ? (
+                          <span
+                            className="mt-0.5 shrink-0 rounded-md bg-accent/10 px-2 py-0.5 font-mono text-xs font-semibold text-accent tabular-nums"
+                            aria-label={`נאמר בדקה ${formatTimecode(point.at)}`}
+                          >
+                            {formatTimecode(point.at)}
+                          </span>
+                        ) : (
+                          <span aria-hidden className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-rule" />
+                        )}
                         <div className="min-w-0">
                           <p className="text-lg leading-relaxed text-ink">
                             {point.text}
