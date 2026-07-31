@@ -4,6 +4,7 @@ import { Container } from "@/components/ui/Container";
 import { Logo } from "@/components/ui/Logo";
 import { CourseCard } from "@/components/app/CourseCard";
 import { LectureRow } from "@/components/app/LectureRow";
+import { LectureSearch } from "@/components/app/LectureSearch";
 import { OpenLoopCard } from "@/components/app/OpenLoopCard";
 import { courseById, getStudentBoard, nextOpenLecture } from "@/lib/studentData";
 
@@ -77,6 +78,10 @@ export default async function StudentAreaPage() {
               />
             </div>
           ) : null}
+
+          <div className="mt-14">
+            <LectureSearch />
+          </div>
 
           <section aria-labelledby="courses-heading" className="mt-14">
             <h2
