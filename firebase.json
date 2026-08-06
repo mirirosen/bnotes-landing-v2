@@ -4,6 +4,18 @@
     "public": "out",
     "ignore": ["firebase.json", "**/.*"],
     "cleanUrls": true,
-    "trailingSlash": false
+    "trailingSlash": false,
+    "redirects": [
+      {
+        "source": "/app",
+        "destination": "https://lectify--hilik-rosenberg-ddb9b.europe-west4.hosted.app/app",
+        "type": 302
+      },
+      {
+        "source": "/app/**",
+        "destination": "https://lectify--hilik-rosenberg-ddb9b.europe-west4.hosted.app/app",
+        "type": 302
+      }
+    ]
   }
 }
