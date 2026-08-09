@@ -9,6 +9,9 @@ export const links = {
     "https://chromewebstore.google.com/detail/b-notes/djdmbmibfjjmgoacidjlnholckcaplli",
   privacyPolicy: "https://bnotes.ai/privacy",
   productionSite: "https://bnotes.ai/",
+  // האזור האישי. הנתיב עצמו מנותב ב-firebase.json אל ה-backend שמגיש את
+  // הדשבורד, כך שהקישור שמשתפים נשאר על הדומיין שלנו.
+  dashboard: "/dashboard",
 } as const;
 
 export const brand = {
@@ -19,6 +22,8 @@ export const nav = [
   { href: "#how-it-works", label: "איך זה עובד" },
   { href: "#pricing", label: "מחיר" },
   { href: "#faq", label: "שאלות" },
+  // הכניסה לאזור האישי — הפריט היחיד שיוצא מהדף, ולכן אחרון.
+  { href: "/dashboard", label: "האזור האישי" },
 ] as const;
 
 export const cta = {

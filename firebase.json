@@ -7,6 +7,16 @@
     "trailingSlash": false,
     "redirects": [
       {
+        "source": "/dashboard",
+        "destination": "https://lectify--hilik-rosenberg-ddb9b.europe-west4.hosted.app/app",
+        "type": 302
+      },
+      {
+        "source": "/dashboard/**",
+        "destination": "https://lectify--hilik-rosenberg-ddb9b.europe-west4.hosted.app/app",
+        "type": 302
+      },
+      {
         "source": "/app",
         "destination": "https://lectify--hilik-rosenberg-ddb9b.europe-west4.hosted.app/app",
         "type": 302
