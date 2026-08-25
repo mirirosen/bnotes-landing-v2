@@ -1,0 +1,22 @@
+{
+  "ci": {
+    "collect": {
+      "url": ["https://bnotes.ai"],
+      "numberOfRuns": 3,
+      "settings": {
+        "formFactor": "mobile",
+        "budgetsPath": "./budgets.json",
+        "chromeFlags": "--headless=new"
+      }
+    },
+    "assert": {
+      "assertions": {
+        "largest-contentful-paint": ["error", { "maxNumericValue": 2200, "aggregationMethod": "median" }],
+        "total-byte-weight": ["error", { "maxNumericValue": 1258291 }],
+        "resource-summary:script:size": ["error", { "maxNumericValue": 122880 }],
+        "performance-budget": "warn"
+      }
+    },
+    "upload": { "target": "filesystem", "outputDir": ".lighthouseci" }
+  }
+}

@@ -8,7 +8,9 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
-    "test": "playwright test"
+    "test": "playwright test",
+    "perf:baseline": "npx -y lighthouse https://bnotes.ai --output=json --output=html --output-path=./.lighthouseci/baseline --form-factor=mobile --chrome-flags=\"--headless=new\"",
+    "perf:ci": "npx -y @lhci/cli autorun"
   },
   "dependencies": {
     "next": "16.2.10",

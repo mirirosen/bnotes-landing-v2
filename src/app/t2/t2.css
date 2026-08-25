@@ -1,0 +1,1048 @@
+/* ============================================================
+   T2 ״הרגע המדויק״ — night-stage token layer (DesignSpec v3 §0)
+   Bridge strategy: remap the site-wide semantic tokens inside .t2
+   so every shared component (Header/Footer/Button/Container)
+   renders night-native. Promoting T2 to home = moving this
+   :where(.t2) block into :root. One design language, two skins
+   only until the flip.
+   ============================================================ */
+:where(.t2) {
+  /* stage */
+  --color-paper: #141417;
+  --color-paper-deep: #121215;
+  --color-interface: #17181b;
+  /* ink on stage */
+  --color-ink: #f4f0e5;
+  --color-ink-soft: #c9c2b2;
+  --color-rule: #4a4a55; /* dark-line, ≥3:1 vs #141417 */
+  /* shared universe accents (already used by Footer/Button hexes) */
+  --color-accent: #9dc2d6; /* digital = link/accent ink on night (9.74:1) */
+  --color-accent-hover: #b8d5e4;
+  --color-focus-ring: #9dc2d6;
+  /* t2-only tokens */
+  --t2-stage: #141417;
+  --t2-stage-deep: #121215;
+  --t2-surface: #17181b;
+  --t2-cream: #f4f0e5;
+  --t2-cream-soft: #c9c2b2;
+  --t2-cream-mute: #8a8578; /* 5.00:1 on stage */
+  --t2-digital: #9dc2d6;
+  --t2-gold: #d9b45c;
+  --t2-action: #2e5d87;
+  --t2-action-deep: #1e4266;
+  --t2-dark-line: #4a4a55;
+  --t2-hairline: #35353b; /* decorative only, no contrast claim */
+  --t2-paper: #f4f0e5; /* payoff artifact */
+  --t2-paper-ink: #171915;
+  --t2-paper-mute: #6b6759; /* ≥4.5:1 on paper */
+  --t2-stamp-red: #b23a28;
+  --font-display: var(--font-heebo), "Segoe UI", sans-serif;
+  --t2-mono: var(--font-plex-mono), Consolas, monospace;
+
+  background: var(--t2-stage);
+  color: var(--t2-cream);
+  font-family: var(--font-body);
+  min-height: 100dvh;
+}
+
+/* overscroll ground: while T2 is mounted the page ground is the stage,
+   so rubber-banding never flashes the paper body background. */
+body:has(.t2) {
+  background: #141417;
+}
+
+/* ---------- primitives ---------- */
+.t2 .t2-stamp,
+.t2 time {
+  font-family: var(--t2-mono);
+  direction: ltr;
+  unicode-bidi: isolate;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+.t2 :focus-visible {
+  outline: 2px solid var(--t2-digital);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.t2 a,
+.t2 button {
+  min-height: 44px;
+}
+
+/* rail — the spine. Desktop: center column line; mobile: 8px edge. */
+.t2-rail {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 50%;
+  width: 2px;
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    var(--t2-dark-line) 8%,
+    var(--t2-dark-line) 92%,
+    transparent
+  );
+  pointer-events: none;
+}
+.t2-rail::before {
+  content: "";
+  position: absolute;
+  inset-block: 6%;
+  inset-inline-start: -3px;
+  width: 8px;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    var(--t2-dark-line) 0 2px,
+    transparent 2px 56px
+  );
+}
+@media (max-width: 767px) {
+  .t2-rail {
+    inset-inline-start: auto;
+    inset-inline-end: 8px;
+  }
+}
+
+/* ---------- part 1: cinema (scrollytelling scrub) ---------- */
+.t2-cine {
+  position: relative;
+  height: 1000vh;
+  background: #0b0b0d;
+}
+.t2-cine-screen {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+}
+.t2-cine-poster,
+.t2-cine-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.t2-cine-video {
+  opacity: 0;
+  will-change: opacity;
+}
+.t2-cine-grade {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to bottom, rgb(11 11 13 / 55%), transparent 30%, transparent 62%, rgb(11 11 13 / 78%)),
+    radial-gradient(ellipse 120% 90% at 50% 50%, transparent 55%, rgb(11 11 13 / 55%));
+  pointer-events: none;
+}
+.t2-cine-veil {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  gap: 0.8rem;
+  text-align: center;
+  background: rgb(11 11 13 / 76%);
+  color: var(--t2-cream-soft);
+  z-index: 3;
+  transition: opacity 0.3s ease;
+}
+.t2-cine-cat {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: clamp(1.3rem, 3vw, 2rem);
+  color: var(--t2-cream);
+  max-inline-size: 26ch;
+  text-wrap: balance;
+}
+.t2-cine-veil p:not(.t2-cine-cat) {
+  font-size: 0.938rem;
+  color: var(--t2-cream-mute);
+}
+.t2-cine-skip {
+  justify-self: center;
+  margin-block-start: 0.6rem;
+  border: 1px solid var(--t2-dark-line);
+  border-radius: 999px;
+  padding: 0.5rem 1.2rem;
+  color: var(--t2-digital);
+  font-size: 0.875rem;
+}
+.t2-cine-peak-main {
+  font-size: clamp(2.6rem, 9vw, 7.5rem);
+  line-height: 1.1;
+}
+.t2-cine-peak-sub {
+  margin-block-start: 0.6rem;
+  font-size: clamp(1.2rem, 3vw, 2rem);
+  color: var(--t2-gold);
+  text-align: center;
+}
+.t2-cine-line {
+  position: absolute;
+  inset-inline: 8%;
+  bottom: 24svh;
+  text-align: center;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: clamp(1.7rem, 4.6vw, 3.2rem);
+  color: var(--t2-cream);
+  text-shadow: 0 2px 24px rgb(0 0 0 / 65%);
+  opacity: 0;
+  will-change: opacity, transform;
+  pointer-events: none;
+  text-wrap: balance;
+}
+.t2-cine-peak {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  font-family: var(--font-display);
+  font-weight: 900;
+  color: var(--t2-cream);
+  letter-spacing: 0.01em;
+  opacity: 0;
+  will-change: opacity, transform;
+  pointer-events: none;
+  text-shadow: 0 4px 60px rgb(0 0 0 / 70%);
+}
+.t2-cine-cta {
+  position: fixed;
+  inset-block-end: 22px;
+  inset-inline-start: 22px;
+  z-index: 20;
+  background: rgb(11 11 13 / 84%);
+  border: 1.5px solid var(--t2-gold);
+  color: var(--t2-cream);
+  font-weight: 700;
+  font-size: 1rem;
+  border-radius: 999px;
+  padding: 0.8rem 1.5rem;
+  backdrop-filter: blur(6px);
+  opacity: 0;
+  translate: 0 12px;
+  pointer-events: none;
+  transition: opacity 0.35s ease, translate 0.35s ease;
+  box-shadow: 0 10px 34px rgb(0 0 0 / 45%);
+}
+.t2-cine-cta.is-on {
+  opacity: 1;
+  translate: 0 0;
+  pointer-events: auto;
+}
+/* Tailwind v4 `@theme inline` bakes token literals into utilities, so
+   header utilities ignore the runtime bridge — re-point the ones the
+   shared Header uses. (Promotion to :root removes this shim.) */
+.t2 header .text-ink,
+.t2 .site-header.at-top .text-ink {
+  color: var(--t2-cream);
+}
+.t2 header .bg-paper,
+.t2 header .lg\:bg-paper\/85 {
+  background-color: var(--color-paper);
+}
+.t2 header .border-rule\/80 {
+  border-color: var(--color-rule);
+}
+
+/* scripted top: on the journey page the old-home nav and its plural CTA
+   do not exist — the ride is the navigation. Logo only. */
+.t2 .site-header nav,
+.t2 .site-header .header-cta,
+.t2 .site-header a[href^="/#"],
+.t2 .site-header [data-analytics-placement="header"] {
+  display: none;
+}
+
+/* immersion: hide the sticky site header while inside the journey */
+html.t2-in-cine .t2 header {
+  transform: translateY(-110%);
+  transition: transform 0.4s ease;
+}
+.t2 header {
+  transition: transform 0.4s ease;
+}
+
+.t2-cine-sound {
+  position: absolute;
+  inset-block-start: 86px;
+  inset-inline-end: 18px;
+  z-index: 4;
+  border: 1px solid var(--t2-dark-line);
+  background: rgb(11 11 13 / 55%);
+  color: var(--t2-cream-soft);
+  border-radius: 999px;
+  padding: 0.45rem 1rem;
+  font-size: 0.813rem;
+  cursor: pointer;
+  backdrop-filter: blur(4px);
+}
+.t2-cine-sound[aria-pressed="true"] {
+  color: var(--t2-gold);
+  border-color: var(--t2-gold);
+}
+
+/* the doorway of light at the tunnel's end */
+.t2-cine-exit {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  place-content: center;
+  gap: 1.5rem;
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  /* clean black chamber with a breath of warmth at center */
+  background:
+    radial-gradient(ellipse 62% 56% at 50% 46%, rgb(46 40 28 / 85%) 0%, #0b0b0d 68%),
+    #0b0b0d;
+  color: var(--t2-cream);
+}
+.t2 .t2-cine-exit h2 {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: clamp(1.7rem, 4.4vw, 3rem);
+  color: var(--t2-cream);
+  text-shadow: 0 2px 30px rgb(0 0 0 / 60%);
+  letter-spacing: 0.01em;
+}
+/* the doorway film fills the frame; content floats in the arch opening */
+.t2-cine-exit-bg {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+.t2-cine-exit-content {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 1.4rem;
+  justify-items: center;
+  padding-block-start: 6svh;
+}
+.t2 .t2-cine-exit-content h2 {
+  color: #f7f2e4;
+  text-shadow: 0 2px 10px rgb(20 16 8 / 75%), 0 8px 40px rgb(20 16 8 / 55%);
+}
+.t2-cine-exit-content .t2-cine-exit-alt {
+  color: #eaf2f7;
+  text-shadow: 0 1px 6px rgb(20 16 8 / 70%);
+  font-weight: 700;
+}
+.t2-cine-exit-row {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.9rem;
+}
+.t2-cine-exit-alt {
+  color: #2e5d87;
+  font-weight: 600;
+}
+
+/* no-JS / reduced-motion: collapse the journey to one composed frame */
+.t2-cine:not(.is-enabled) {
+  height: 100vh;
+}
+.t2-cine:not(.is-enabled) .t2-cine-veil {
+  display: none;
+}
+.t2-cine:not(.is-enabled) .t2-cine-line:last-of-type {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .t2-cine {
+    height: 100vh !important;
+  }
+  .t2-cine-veil {
+    display: none;
+  }
+  .t2-cine-line:last-of-type {
+    opacity: 1 !important;
+  }
+}
+
+/* ---------- scenes ---------- */
+.t2-scene {
+  position: relative;
+  padding-block: clamp(4rem, 9vh, 6.5rem);
+  overflow: clip;
+}
+.t2-scene > .t2-inner {
+  position: relative;
+  z-index: 1;
+  margin-inline: auto;
+  max-width: 72rem;
+  padding-inline: 1.25rem;
+}
+
+/* cinematic backdrops: dimmed frames from the journey's own films fill
+   every station — the set design continues past the tunnel. */
+.t2-scene::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+  pointer-events: none;
+}
+.t2-scene::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(to bottom, var(--t2-stage) 0%, transparent 22%, transparent 78%, var(--t2-stage) 100%);
+}
+.t2-scene[data-scene="hero"]::before {
+  background-image: url("/media/mp1/bg-hero.webp");
+  opacity: 0.2;
+}
+.t2-scene[data-scene="signature"]::before {
+  background-image: url("/media/mp1/bg-sm1.webp");
+  opacity: 0.22;
+}
+.t2-scene[data-scene="proof"]::before {
+  background-image: url("/media/mp1/bg-proof.webp");
+  opacity: 0.15;
+}
+.t2-scene[data-scene="loop"]::before {
+  background-image: url("/media/mp1/bg-loop.webp");
+  opacity: 0.16;
+  background-position: center bottom;
+}
+.t2-scene[data-scene="install"]::before {
+  background-image: url("/media/mp1/bg-light.webp");
+  opacity: 0.3;
+}
+.t2-scene[data-scene="invite"]::before {
+  background-image: url("/media/mp1/bg-light.webp");
+  opacity: 0.22;
+  background-position: center top;
+}
+/* light scenes: soft wash instead of night grade */
+.t2-scene.t2-light::after {
+  background: linear-gradient(to bottom, rgb(239 231 212 / 92%) 0%, rgb(239 231 212 / 40%) 30%, rgb(239 231 212 / 40%) 70%, rgb(239 231 212 / 92%) 100%);
+}
+.t2-scene.t2-dawn::after {
+  background: linear-gradient(to bottom, var(--t2-stage) 0%, transparent 40%, rgb(239 231 212 / 55%) 100%);
+}
+.t2-scene[data-scene="trust"]::before {
+  background: none;
+}
+
+/* activation: compositor-only reveal, dimensional (perspective settle) */
+.t2-fx .t2-scene .t2-inner {
+  perspective: 1200px;
+}
+.t2-fx .t2-scene [data-reveal] {
+  opacity: 0;
+  transform: translateY(26px) rotateX(9deg) scale(0.975);
+  transform-origin: 50% 100%;
+  transition:
+    opacity 0.65s ease,
+    transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+.t2-fx .t2-scene.is-on [data-reveal] {
+  opacity: 1;
+  transform: none;
+}
+/* the ride continues: alternating perspective swings between scenes */
+.t2-fx .t2-scene:nth-of-type(odd) [data-reveal] {
+  transform: translateY(30px) translateX(-28px) rotateY(-7deg) scale(0.95);
+}
+.t2-fx .t2-scene:nth-of-type(even) [data-reveal] {
+  transform: translateY(30px) translateX(28px) rotateY(7deg) scale(0.95);
+}
+.t2-fx .t2-scene.is-on:nth-of-type(odd) [data-reveal],
+.t2-fx .t2-scene.is-on:nth-of-type(even) [data-reveal] {
+  transform: none;
+}
+/* staggered arrival: each revealed element lands a beat after the previous */
+.t2-fx .t2-scene [data-reveal]:nth-of-type(2) {
+  transition-delay: 0.08s;
+}
+.t2-fx .t2-scene [data-reveal]:nth-of-type(3) {
+  transition-delay: 0.16s;
+}
+/* rail stations: a gold tick lights up as the ride passes each scene */
+.t2-rail::after {
+  content: "";
+  position: absolute;
+  inset-block-start: clamp(4rem, 9vh, 7rem);
+  inset-inline-start: -5px;
+  inline-size: 12px;
+  block-size: 12px;
+  border-radius: 50%;
+  background: var(--t2-dark-line);
+  transition: background 0.5s ease, box-shadow 0.5s ease;
+}
+.t2-scene.is-on .t2-rail::after {
+  background: var(--t2-gold);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--t2-gold) 22%, transparent);
+}
+/* dimensional cards: hover lift + depth shadows on the paper objects */
+.t2-live-card,
+.t2-study-card,
+.t2-proof-frame,
+.t2-insight-card,
+.t2-station {
+  transform-style: preserve-3d;
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.5s ease;
+}
+@media (hover: hover) {
+  .t2-live-card:hover,
+  .t2-study-card:hover,
+  .t2-insight-card:hover {
+    transform: translateY(-6px) rotateX(2.5deg);
+    box-shadow: 0 40px 90px rgb(0 0 0 / 55%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .t2 [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}
+
+/* ---------- type ---------- */
+.t2 h1,
+.t2 h2 {
+  font-family: var(--font-display);
+  font-weight: 900;
+  line-height: 1.12;
+  letter-spacing: 0; /* no letter-spacing on Hebrew */
+  color: var(--t2-cream);
+  text-wrap: balance;
+}
+.t2 h1 {
+  font-size: clamp(2.4rem, 6.4vw, 3.563rem);
+}
+.t2 h2 {
+  font-size: clamp(1.45rem, 3.4vw, 1.563rem);
+}
+/* intertitle slug — the narrator's line opening every station */
+.t2 .t2-slug {
+  font-family: var(--t2-mono);
+  font-size: 0.813rem;
+  font-weight: 500;
+  color: var(--t2-gold);
+  margin-block-end: 0.8rem;
+  letter-spacing: 0.04em;
+}
+.t2 .t2-slug::before {
+  content: "— ";
+}
+
+.t2 .t2-eyebrow {
+  font-size: 0.813rem;
+  font-weight: 600;
+  color: var(--t2-gold);
+  margin-block-end: 0.9rem;
+}
+.t2 .t2-lede {
+  font-size: 1.188rem;
+  color: var(--t2-cream-soft);
+  max-width: 34rem;
+}
+
+/* ---------- motifs (charter; pre-rendered SVG, no draw-on) ---------- */
+.t2-circle-svg {
+  position: absolute;
+  inset: -0.1em -0.35em -0.42em;
+  width: calc(100% + 0.7em);
+  height: calc(100% + 0.52em);
+  pointer-events: none;
+}
+.t2-tape {
+  position: absolute;
+  inset-block-start: -10px;
+  inset-inline-end: 18px;
+  width: 74px;
+  height: 22px;
+  background: color-mix(in srgb, var(--t2-gold) 42%, #efe6cf);
+  opacity: 0.85;
+  transform: rotate(-1.3deg);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 25%);
+}
+.t2-stamp-giant {
+  position: absolute;
+  inset-block-start: auto;
+  inset-block-end: 4vh;
+  inset-inline-end: auto;
+  inset-inline-start: -0.15em;
+  font-family: var(--t2-mono);
+  font-weight: 600;
+  direction: ltr;
+  font-size: clamp(4rem, 12vw, 9rem);
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--t2-hairline);
+  pointer-events: none;
+  user-select: none;
+  transform: rotate(0.4deg);
+}
+
+/* ---------- scene 1: hero ---------- */
+.t2-hero-grid {
+  display: grid;
+  gap: 2.5rem;
+  align-items: center;
+}
+@media (min-width: 900px) {
+  .t2-hero-grid {
+    grid-template-columns: 1.1fr 0.9fr;
+  }
+}
+.t2-live-card {
+  position: relative;
+  background: var(--t2-surface);
+  border: 1px solid var(--t2-dark-line);
+  border-radius: 14px;
+  padding: 1.4rem 1.5rem 1.2rem;
+  transform: rotate(-0.4deg);
+  box-shadow: 0 24px 60px rgb(0 0 0 / 35%);
+}
+.t2-live-head {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-block-end: 1rem;
+  font-size: 0.813rem;
+  color: var(--t2-cream-mute);
+}
+.t2-live-dot {
+  position: relative;
+  inline-size: 10px;
+  block-size: 10px;
+  border-radius: 50%;
+  background: var(--t2-gold);
+}
+/* hand-ring, never glow (charter change 10) */
+.t2-live-ring {
+  position: absolute;
+  inset: -7px;
+  inline-size: 24px;
+  block-size: 24px;
+}
+.t2-transcript-row {
+  display: flex;
+  gap: 0.9rem;
+  padding-block: 0.55rem;
+  border-block-start: 1px solid var(--t2-hairline);
+  font-size: 0.938rem;
+  color: var(--t2-cream-soft);
+  align-items: baseline;
+}
+.t2-transcript-row:first-of-type {
+  border-block-start: 0;
+}
+.t2-transcript-row time {
+  color: var(--t2-digital);
+  font-size: 0.813rem;
+  flex-shrink: 0;
+}
+.t2-transcript-row.is-current {
+  color: var(--t2-cream);
+}
+.t2-seismo {
+  display: block;
+  inline-size: 100%;
+  block-size: 34px;
+  margin-block-start: 1rem;
+  color: var(--t2-digital);
+  opacity: 0.8;
+}
+
+/* ---------- scene 2: SM-1 signature ---------- */
+.t2-sm1-stage {
+  position: relative;
+  min-height: 500px;
+  max-width: 56rem;
+  margin-inline: auto;
+}
+.t2-frag {
+  position: absolute;
+  background: var(--t2-paper);
+  color: var(--t2-paper-ink);
+  font-size: 0.938rem;
+  line-height: 1.45;
+  padding: 0.7rem 0.95rem;
+  border-radius: 3px;
+  max-inline-size: 240px;
+  box-shadow: 0 10px 28px rgb(0 0 0 / 40%);
+  transition:
+    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.7s ease;
+  will-change: transform;
+}
+.t2-frag .t2-stamp {
+  display: block;
+  font-size: 0.688rem;
+  color: var(--t2-paper-mute);
+  margin-block-start: 0.3rem;
+}
+/* chaos state (rotation ladder only) */
+.t2-frag[data-f="0"] { inset-inline-start: 6%; inset-block-start: 2%; transform: rotate(-1.3deg); }
+.t2-frag[data-f="1"] { inset-inline-end: 10%; inset-block-start: 0; transform: rotate(0.8deg); }
+.t2-frag[data-f="2"] { inset-inline-start: 30%; inset-block-start: 12%; transform: rotate(0.4deg); }
+.t2-frag[data-f="3"] { inset-inline-end: 24%; inset-block-start: 22%; transform: rotate(-0.8deg); }
+.t2-frag[data-f="4"] { inset-inline-start: 12%; inset-block-start: 30%; transform: rotate(1.3deg); }
+/* locked state: snap to the rail column */
+.t2-sm1-stage.is-locked .t2-frag {
+  inset-inline: 0;
+  margin-inline: auto;
+  max-inline-size: 250px;
+  transform: none;
+}
+.t2-sm1-stage.is-locked .t2-frag[data-f="0"] { translate: 0 90px; }
+.t2-sm1-stage.is-locked .t2-frag[data-f="1"] { translate: 0 170px; }
+.t2-sm1-stage.is-locked .t2-frag[data-f="2"] { translate: 0 250px; }
+.t2-sm1-stage.is-locked .t2-frag[data-f="3"] { translate: 0 330px; }
+.t2-sm1-stage.is-locked .t2-frag[data-f="4"] { translate: 0 410px; }
+/* the chosen fragment lifts into the paper card */
+.t2-sm1-stage.is-carded .t2-frag[data-f="2"] {
+  translate: 0 250px;
+  scale: 1.12;
+  z-index: 2;
+  box-shadow: 0 30px 70px rgb(0 0 0 / 55%);
+}
+@media (prefers-reduced-motion: reduce) {
+  /* composed mid-transform frame: chaos above, order below */
+  .t2-sm1-stage .t2-frag[data-f="3"],
+  .t2-sm1-stage .t2-frag[data-f="4"] {
+    inset-inline: 0;
+    margin-inline: auto;
+    transform: none;
+  }
+  .t2-sm1-stage .t2-frag[data-f="3"] { translate: 0 300px; }
+  .t2-sm1-stage .t2-frag[data-f="4"] { translate: 0 380px; }
+}
+
+/* ---------- scene 3: proof ---------- */
+.t2-proof-frame {
+  background: color-mix(in srgb, var(--t2-surface) 86%, transparent);
+  backdrop-filter: blur(7px);
+  border: 1px solid var(--t2-dark-line);
+  border-radius: 16px;
+  padding: 1.5rem;
+  box-shadow: 0 26px 70px rgb(0 0 0 / 35%);
+}
+.t2-chip {
+  border: 1px solid var(--t2-dark-line);
+  color: var(--t2-cream-soft);
+  background: transparent;
+  border-radius: 999px;
+  padding: 0.55rem 1.1rem;
+  font-size: 0.938rem;
+  cursor: pointer;
+}
+.t2-chip[aria-pressed="true"],
+.t2-chip.is-accent {
+  background: var(--t2-action);
+  border-color: transparent;
+  color: #fff;
+}
+.t2-answer {
+  border-inline-start: 3px solid var(--t2-gold);
+  padding-inline-start: 1rem;
+  margin-block-start: 1.2rem;
+}
+.t2-cite {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-block-start: 0.7rem;
+  border: 1px solid var(--t2-dark-line);
+  border-radius: 8px;
+  padding: 0.4rem 0.8rem;
+  color: var(--t2-digital);
+  background: transparent;
+  cursor: pointer;
+  font-size: 0.875rem;
+}
+.t2-quote-row.is-hit {
+  background: color-mix(in srgb, var(--t2-gold) 14%, transparent);
+  outline: 1px solid color-mix(in srgb, var(--t2-gold) 45%, transparent);
+}
+
+/* ---------- scene 4: loop ---------- */
+.t2-duo {
+  display: grid;
+  gap: 1.25rem;
+}
+@media (min-width: 820px) {
+  .t2-duo {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.t2-study-card {
+  position: relative;
+  background: var(--t2-surface);
+  border: 1px solid var(--t2-dark-line);
+  border-radius: 14px;
+  padding: 1.3rem 1.4rem;
+  transform: rotate(0.25deg);
+}
+.t2-gap-strip {
+  display: flex;
+  gap: 6px;
+  margin-block-start: 0.9rem;
+}
+.t2-gap-strip span {
+  block-size: 8px;
+  border-radius: 4px;
+  flex: 1;
+  background: var(--t2-dark-line);
+}
+.t2-gap-strip span.is-weak {
+  background: var(--t2-gold);
+}
+
+/* ---------- the exit from the cave: dawn → calm morning-paper world ------
+   Scenes 4–7 flip to daylight by remapping the same t2 tokens locally;
+   everything styled through the vars follows automatically. The arc:
+   cave (cinema) → night treasure (scenes 1–3) → sunrise (scene 4) →
+   calm, ready-for-the-exam light (5–7). */
+.t2-scene.t2-light {
+  --t2-cream: #23222b;
+  --t2-cream-soft: #4a4843;
+  --t2-cream-mute: #6b6759;
+  --t2-surface: #f9f4e8;
+  --t2-dark-line: #c6bca4;
+  --t2-hairline: #ddd3bd;
+  --t2-digital: #2e5d87;
+  --t2-paper: #fffdf6;
+  background: #efe7d4;
+}
+.t2-scene.t2-dawn {
+  background: linear-gradient(to bottom, var(--t2-stage) 0%, #3a3630 16%, #a89878 34%, #efe7d4 52%, #efe7d4 100%);
+  padding-block-start: clamp(9rem, 22vh, 15rem);
+}
+.t2-scene.t2-light .t2-frag,
+.t2-scene.t2-light .t2-study-card,
+.t2-scene.t2-light .t2-station,
+.t2-scene.t2-light .t2-proof-frame {
+  box-shadow: 0 18px 44px rgb(90 74 40 / 18%);
+}
+.t2-scene.t2-light .t2-insight-card {
+  box-shadow: 0 22px 56px rgb(90 74 40 / 24%);
+}
+.t2-scene.t2-light .t2-rail {
+  background: linear-gradient(to bottom, transparent, var(--t2-dark-line) 8%, var(--t2-dark-line) 92%, transparent);
+}
+.t2-scene.t2-light .t2-cta-primary {
+  border-color: transparent;
+}
+.t2-scene.t2-light .t2-film {
+  border-color: var(--t2-dark-line);
+}
+.t2-scene.t2-light .t2-share-btn {
+  color: var(--t2-cream);
+  border-color: var(--t2-dark-line);
+}
+
+/* ---------- scene 5: trust (calm; flat gradient IS the design) ---------- */
+.t2-scene--trust {
+  background: linear-gradient(to bottom, var(--t2-stage), var(--t2-stage-deep));
+}
+.t2-scene--trust.t2-light {
+  background: #efe7d4;
+}
+.t2-trust-item {
+  background: var(--t2-surface);
+  border: 1px solid var(--t2-dark-line);
+  border-radius: 12px;
+  margin-block-end: 0.65rem;
+  padding-inline: 1.15rem;
+  transform: rotate(0.25deg);
+  box-shadow: 0 10px 26px rgb(90 74 40 / 10%);
+}
+.t2-trust-item:nth-child(even) {
+  transform: rotate(-0.25deg);
+}
+.t2-trust-item summary {
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding-block: 0.95rem;
+  font-weight: 600;
+  color: var(--t2-cream);
+}
+.t2-trust-item summary::-webkit-details-marker {
+  display: none;
+}
+.t2-trust-item summary::after {
+  content: "+";
+  color: var(--t2-cream-mute);
+  font-family: var(--t2-mono);
+}
+.t2-trust-item[open] summary::after {
+  content: "–";
+}
+.t2-trust-item p {
+  padding-block-end: 1rem;
+  color: var(--t2-cream-soft);
+  max-width: 44rem;
+}
+
+/* ---------- scene 6: install (CTA = station on the rail) ---------- */
+.t2-station {
+  position: relative;
+  margin-inline: auto;
+  max-width: 34rem;
+  text-align: center;
+  background: var(--t2-surface);
+  border: 1px solid var(--t2-dark-line);
+  border-radius: 18px;
+  padding: 2rem 1.75rem;
+}
+.t2-station::before {
+  content: "";
+  position: absolute;
+  inset-block-start: -34px;
+  inset-inline-start: 50%;
+  translate: -50% 0;
+  inline-size: 2px;
+  block-size: 34px;
+  background: var(--t2-dark-line);
+}
+.t2-cta-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  background: linear-gradient(to bottom, var(--t2-action), var(--t2-action-deep));
+  color: #fff;
+  font-weight: 700;
+  font-size: 1.063rem;
+  border-radius: 12px;
+  padding: 0.9rem 1.8rem;
+  border: 1px solid color-mix(in srgb, var(--t2-digital) 25%, transparent);
+}
+.t2-cta-primary:hover {
+  filter: brightness(1.08);
+}
+.t2-endorse {
+  display: block;
+  margin-block-start: 0.55rem;
+  font-size: 0.75rem;
+  color: var(--t2-cream-mute);
+}
+.t2-explainer {
+  margin-block-start: 1.4rem;
+  text-align: start;
+  font-size: 0.938rem;
+  color: var(--t2-cream-soft);
+}
+.t2-chrome-quote {
+  border-inline-start: 3px solid var(--t2-dark-line);
+  padding-inline-start: 0.9rem;
+  margin-block: 0.7rem;
+  color: var(--t2-cream-mute);
+  font-size: 0.875rem;
+}
+
+/* ---------- scene 7: invite / share kit ---------- */
+.t2-insight-card {
+  position: relative;
+  background: var(--t2-paper);
+  color: var(--t2-paper-ink);
+  border-radius: 6px;
+  padding: 1.6rem 1.7rem 1.3rem;
+  max-width: 26rem;
+  transform: rotate(-0.4deg);
+  box-shadow: 0 26px 70px rgb(0 0 0 / 45%);
+}
+.t2-insight-card .t2-stamp {
+  color: var(--t2-stamp-red);
+  font-weight: 600;
+}
+.t2-film {
+  position: relative;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid var(--t2-dark-line);
+  max-width: 40rem;
+}
+.t2-film-poster {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+}
+.t2-film-play {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgb(0 0 0 / 25%);
+  color: #fff;
+  font-weight: 700;
+  cursor: pointer;
+  border: 0;
+}
+.t2-share-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+  margin-block-start: 1.3rem;
+}
+.t2-share-btn {
+  border: 1px solid var(--t2-dark-line);
+  background: transparent;
+  color: var(--t2-cream);
+  border-radius: 10px;
+  padding: 0.7rem 1.2rem;
+  cursor: pointer;
+  font-size: 0.938rem;
+}
+.t2-share-btn:hover {
+  border-color: var(--t2-digital);
+}
+
+/* ---------- mobile handoff ---------- */
+.t2-handoff {
+  display: grid;
+  gap: 0.7rem;
+}
+@media (min-width: 768px) {
+  .t2-only-mobile {
+    display: none;
+  }
+}
+@media (max-width: 767px) {
+  .t2-only-desktop {
+    display: none;
+  }
+  .t2-stamp-giant {
+    font-size: 3.4rem;
+  }
+}
+@media (min-width: 640px) {
+  .t2-nowrap {
+    white-space: nowrap;
+  }
+}
+@media (max-width: 480px) {
+  .t2 h1 {
+    font-size: clamp(1.9rem, 8.6vw, 2.4rem);
+  }
+  .t2-frag {
+    max-inline-size: 160px;
+    font-size: 0.813rem;
+  }
+}

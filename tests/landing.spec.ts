@@ -139,9 +139,13 @@ test.describe("product content", () => {
 
     expect(bodyText).not.toContain("Lectify");
     expect(bodyText).toContain("B Notes");
-    expect(bodyText).toContain("₪23.90");
-    expect(bodyText).toContain("7 ימי התנסות");
-    expect(bodyText).toContain("ביטול בכל עת");
+    // The visible ladder is the price contract: free, course, all-courses,
+    // semester. Nothing on the page may quote a price outside it.
+    expect(bodyText).toContain("₪0");
+    expect(bodyText).toContain("₪29");
+    expect(bodyText).toContain("₪59");
+    expect(bodyText).toContain("₪249");
+    expect(bodyText).toContain("14 יום");
 
     // Honesty contract: the hero scene is described as an illustration for
     // assistive tech, and the real interface is explicitly labeled as real.

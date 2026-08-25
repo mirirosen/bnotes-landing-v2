@@ -161,8 +161,8 @@ export const pricing = {
     "כל מי שנרשם מקבל 14 יום של מסלול «כל הקורסים» — ואז ממשיך בחינם, בלי לאבד שום דבר שהקליט.",
   // U+200A hair space after ₪ — in the display serif the glyph otherwise
   // reads as the letter ש against the digits.
-  priceLabel: "₪ 23.90",
-  priceDetail: "לחודש, לאחר תקופת ההתנסות",
+  priceLabel: "₪ 29",
+  priceDetail: "לחודש למסלול «קורס», או ₪ 59 לחודש לכל הקורסים",
   cancelDetail: "ביטול בכל עת",
   // Verified claims only — each appears elsewhere on the page (demo/FAQ).
   valuePoints: [
@@ -212,7 +212,7 @@ export const pricing = {
     {
       id: "course",
       name: "קורס",
-      price: "₪29.90",
+      price: "₪29",
       term: "לחודש",
       lead: "10 הרצאות בחודש",
       highlight: false,
@@ -227,7 +227,7 @@ export const pricing = {
     {
       id: "all",
       name: "כל הקורסים",
-      price: "₪59.90",
+      price: "₪59",
       term: "לחודש",
       lead: "25 הרצאות בחודש",
       highlight: true,

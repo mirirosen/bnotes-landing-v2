@@ -48,3 +48,5 @@ next-env.d.ts
 /docs/phase-4a/*.png
 /docs/phase-4a/*.mp4
 /.playwright-mcp/
+.lighthouseci/
+.claude/
